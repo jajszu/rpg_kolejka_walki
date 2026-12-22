@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="pl">
 <head>
@@ -24,7 +23,7 @@
 
     <div class="toolbar">
       <button class="btn primary" id="addBtn" type="button">＋ Dodaj gracza</button>
-      <button class="btn" id="resetBtn" type="button">↺ Reset</button>
+      <button class="btn" id="resetBtn" type="button" aria-label="Resetuj walkę">↺ Reset</button>
     </div>
 
     <div class="sectionhead">
@@ -33,46 +32,38 @@
     </div>
 
     <section class="players" id="players" aria-live="polite"></section>
-
-    <p class="hint">
-      Kolejność ustalana jest według inicjatywy — od najwyższej.
-    </p>
+    <p class="hint">Kolejność ustalana jest według inicjatywy — od najwyższej.</p>
   </main>
 
   <div class="bottom">
     <div class="bottom-inner">
-      <button class="next" id="nextBtn" type="button">
-        Następna osoba <span>→</span>
-      </button>
+      <button class="next" id="nextBtn" type="button">Następna osoba <span>→</span></button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="addModal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <h2 id="modalTitle">Dodaj uczestnika</h2>
-
       <form id="addForm">
         <div class="field">
           <label for="pname">Nazwa gracza / postaci</label>
-          <input id="pname" name="name" maxlength="32"
-            placeholder="np. Lothar" required>
+          <input id="pname" name="name" maxlength="32" placeholder="np. Lothar" required>
         </div>
 
         <div class="formrow">
           <div class="field">
             <label for="pinit">Inicjatywa</label>
-            <input id="pinit" name="initiative" type="number" value="10">
+            <input id="pinit" name="initiative" type="number" value="10" step="1">
           </div>
-
           <div class="field">
             <label for="php">Punkty życia</label>
-            <input id="php" name="hp" type="number" value="20" min="0">
+            <input id="php" name="hp" type="number" value="20" min="0" step="1">
           </div>
         </div>
 
         <div class="field">
           <label for="padv">Punkty przewagi</label>
-          <input id="padv" name="advantage" type="number" value="0" min="0">
+          <input id="padv" name="advantage" type="number" value="0" min="0" step="1">
         </div>
 
         <div class="dialog-actions">
