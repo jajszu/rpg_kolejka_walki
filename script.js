@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -240,6 +241,8 @@
     `).join("");
   }
 
+  // Dodawanie gracza.
+
   function addPlayer(data) {
     const player = {
       id: createId(),
@@ -261,6 +264,8 @@
     render();
   }
 
+  // Otwieranie i zamykanie okna dodawania gracza.
+
   function openModal() {
     modal.hidden = false;
     $("#pname").focus();
@@ -269,8 +274,6 @@
   function closeModal() {
     modal.hidden = true;
   }
-
-  // Otwieranie i zamykanie okna dodawania gracza.
 
   $("#addBtn").addEventListener("click", openModal);
 
@@ -288,7 +291,7 @@
     }
   });
 
-  // Dodawanie gracza.
+  // Obsługa formularza dodawania gracza.
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -324,6 +327,8 @@
     if (!button) return;
 
     const card = button.closest(".player");
+
+    if (!card) return;
 
     const player = state.players.find(
       (item) => item.id === card.dataset.id
@@ -379,63 +384,32 @@
     event.preventDefault();
 
     const card = statusForm.closest(".player");
+
     if (!card) return;
 
     const player = state.players.find(
-        item => item.id === card.dataset.id
+      (item) => item.id === card.dataset.id
     );
 
     if (!player) return;
 
     const nameInput = statusForm.querySelector(
-        'input[name="statusName"]'
+      '[name="statusName"]'
     );
 
     const turnsInput = statusForm.querySelector(
-        'input[name="statusTurns"]'
+      '[name="statusTurns"]'
     );
 
     const name = nameInput.value.trim();
     const turns = Number(turnsInput.value);
-
-    if (name.length === 0) {
-        nameInput.focus();
-        return;
-    }
-
-    if (!Number.isInteger(turns) || turns < 1 || turns > 99) {
-        turnsInput.focus();
-        return;
-    }
-
-    if (!Array.isArray(player.statuses)) {
-        player.statuses = [];
-    }
-
-    player.statuses.push({
-        id: createId(),
-        name: name,
-        turns: turns
-    });
-
-    saveState();
-    render();
-});
-
-    if (!player) return;
-
-    const nameInput = statusForm.elements.statusName;
-    const turnsInput = statusForm.elements.statusTurns;
-
-    const name = nameInput.value.trim();
-    const turns = Math.floor(Number(turnsInput.value));
 
     if (!name) {
       nameInput.focus();
       return;
     }
 
-    if (!Number.isFinite(turns) || turns < 1 || turns > 99) {
+    if (!Number.isInteger(turns) || turns < 1 || turns > 99) {
       turnsInput.focus();
       return;
     }
@@ -462,6 +436,8 @@
     if (!field) return;
 
     const card = event.target.closest(".player");
+
+    if (!card) return;
 
     const player = state.players.find(
       (item) => item.id === card.dataset.id
@@ -492,8 +468,8 @@
 
     const index = currentIndex < 0 ? 0 : currentIndex;
 
-    // Kończy się tura obecnego gracza.
-    // Wszystkie jego statusy tracą jedną turę.
+    // Statusy tracą jedną turę po zakończeniu
+    // tury gracza, do którego są przypisane.
 
     const currentPlayer = players[index];
 
@@ -545,4 +521,5 @@
   }
 
   render();
+
 })();
