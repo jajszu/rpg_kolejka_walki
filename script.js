@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -46,16 +45,11 @@
 
   function loadState() {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem(STORAGE_KEY)
-      );
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
       if (saved && Array.isArray(saved.players)) {
         state = {
-          round: Number(saved.round) > 0
-            ? Number(saved.round)
-            : 1,
-
+          round: Number(saved.round) > 0 ? Number(saved.round) : 1,
           activeId: saved.activeId || null,
 
           players: saved.players.map((player, index) => ({
@@ -64,20 +58,34 @@
             initiative: Number(player.initiative) || 0,
             hp: Math.max(0, Number(player.hp) || 0),
             adv: Math.max(0, Number(player.adv) || 0),
+
+            statuses: Array.isArray(player.statuses)
+              ? player.statuses.map((status) => ({
+                  id: status.id || createId(),
+                  name: String(status.name || "Status"),
+                  turns: Math.max(1, Math.floor(Number(status.turns) || 1))
+                }))
+              : [],
+
             order: Number(player.order) || index
           }))
         };
       }
     } catch (error) {
-      console.warn("Nie udało się odczytać kolejki:", error);
+      console.warn("Nie udało się odczytać zapisanej kolejki:", error);
     }
+  }
+
+  function formatTurns(turns) {
+    if (turns === 1) return "tura";
+    if (turns >= 2 && turns <= 4) return "tury";
+    return "tur";
   }
 
   function render() {
     const players = sortedPlayers();
 
     $("#round").textContent = state.round;
-
     $("#count").textContent =
       `${players.length} ${players.length === 1 ? "uczestnik" : "uczestników"}`;
 
@@ -90,7 +98,6 @@
           Dodaj pierwszą postać, aby rozpocząć walkę.
         </div>
       `;
-
       return;
     }
 
@@ -124,11 +131,19 @@
               <b>${player.hp}</b>
 
               <span class="adjust">
-                <button class="mini" type="button"
-                  data-action="hp-" aria-label="Odejmij HP">−</button>
+                <button
+                  class="mini"
+                  type="button"
+                  data-action="hp-"
+                  aria-label="Odejmij HP"
+                >−</button>
 
-                <button class="mini" type="button"
-                  data-action="hp+" aria-label="Dodaj HP">+</button>
+                <button
+                  class="mini"
+                  type="button"
+                  data-action="hp+"
+                  aria-label="Dodaj HP"
+                >+</button>
               </span>
             </div>
 
@@ -137,11 +152,19 @@
               <b>${player.adv}</b>
 
               <span class="adjust">
-                <button class="mini" type="button"
-                  data-action="adv-" aria-label="Odejmij przewagę">−</button>
+                <button
+                  class="mini"
+                  type="button"
+                  data-action="adv-"
+                  aria-label="Odejmij przewagę"
+                >−</button>
 
-                <button class="mini" type="button"
-                  data-action="adv+" aria-label="Dodaj przewagę">+</button>
+                <button
+                  class="mini"
+                  type="button"
+                  data-action="adv+"
+                  aria-label="Dodaj przewagę"
+                >+</button>
               </span>
             </div>
           </div>
@@ -159,6 +182,60 @@
             ${player.id === state.activeId ? "Aktywny" : "Uczestnik"}
           </span>
         </div>
+
+        <div class="status-area">
+          <div class="status-heading">Statusy</div>
+
+          <div class="status-list">
+            ${(player.statuses || []).length
+              ? player.statuses.map((status) => `
+                  <span class="status-chip">
+                    <span class="status-name">
+                      ${escapeHtml(status.name)}
+                    </span>
+
+                    <b>
+                      ${status.turns} ${formatTurns(status.turns)}
+                    </b>
+
+                    <button
+                      type="button"
+                      data-action="status-delete"
+                      data-status-id="${escapeHtml(status.id)}"
+                      aria-label="Usuń status ${escapeHtml(status.name)}"
+                    >×</button>
+                  </span>
+                `).join("")
+              : '<span class="no-status">Brak aktywnych statusów</span>'
+            }
+          </div>
+
+          <form class="status-form">
+            <input
+              class="status-input"
+              name="statusName"
+              maxlength="24"
+              placeholder="Nazwa statusu"
+              aria-label="Nazwa statusu"
+              required
+            >
+
+            <input
+              class="turns-input"
+              name="statusTurns"
+              type="number"
+              min="1"
+              max="99"
+              value="2"
+              aria-label="Liczba tur"
+              required
+            >
+
+            <button class="status-add" type="submit">
+              ＋ Dodaj
+            </button>
+          </form>
+        </div>
       </article>
     `).join("");
   }
@@ -170,6 +247,7 @@
       initiative: data.initiative,
       hp: data.hp,
       adv: data.adv,
+      statuses: [],
       order: Date.now() + Math.random()
     };
 
@@ -192,7 +270,7 @@
     modal.hidden = true;
   }
 
-  // Otwieranie i zamykanie formularza
+  // Otwieranie i zamykanie okna dodawania gracza.
 
   $("#addBtn").addEventListener("click", openModal);
 
@@ -210,7 +288,7 @@
     }
   });
 
-  // Dodawanie gracza
+  // Dodawanie gracza.
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -238,7 +316,7 @@
     closeModal();
   });
 
-  // Obsługa przycisków na kartach graczy
+  // Obsługa przycisków na kartach graczy.
 
   playersElement.addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
@@ -254,6 +332,12 @@
     if (!player) return;
 
     switch (button.dataset.action) {
+      case "status-delete":
+        player.statuses = (player.statuses || []).filter(
+          (status) => status.id !== button.dataset.statusId
+        );
+        break;
+
       case "delete":
         state.players = state.players.filter(
           (item) => item.id !== player.id
@@ -285,7 +369,54 @@
     render();
   });
 
-  // Edycja nazwy i inicjatywy
+  // Dodawanie statusu do konkretnego gracza.
+
+  playersElement.addEventListener("submit", (event) => {
+    const statusForm = event.target.closest(".status-form");
+
+    if (!statusForm) return;
+
+    event.preventDefault();
+
+    const card = statusForm.closest(".player");
+
+    const player = state.players.find(
+      (item) => item.id === card.dataset.id
+    );
+
+    if (!player) return;
+
+    const nameInput = statusForm.elements.statusName;
+    const turnsInput = statusForm.elements.statusTurns;
+
+    const name = nameInput.value.trim();
+    const turns = Math.floor(Number(turnsInput.value));
+
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+
+    if (!Number.isFinite(turns) || turns < 1 || turns > 99) {
+      turnsInput.focus();
+      return;
+    }
+
+    if (!Array.isArray(player.statuses)) {
+      player.statuses = [];
+    }
+
+    player.statuses.push({
+      id: createId(),
+      name,
+      turns
+    });
+
+    saveState();
+    render();
+  });
+
+  // Zmiana inicjatywy i nazwy gracza.
 
   playersElement.addEventListener("change", (event) => {
     const field = event.target.dataset.field;
@@ -302,9 +433,7 @@
 
     if (field === "initiative") {
       player.initiative = Number(event.target.value) || 0;
-    }
-
-    if (field === "name") {
+    } else if (field === "name") {
       player.name = event.target.value.trim() || "Bez nazwy";
     }
 
@@ -312,7 +441,7 @@
     render();
   });
 
-  // Następna osoba w kolejce
+  // Przejście do następnego gracza.
 
   $("#nextBtn").addEventListener("click", () => {
     const players = sortedPlayers();
@@ -325,8 +454,21 @@
 
     const index = currentIndex < 0 ? 0 : currentIndex;
 
+    // Kończy się tura obecnego gracza.
+    // Wszystkie jego statusy tracą jedną turę.
+
+    const currentPlayer = players[index];
+
+    currentPlayer.statuses = (currentPlayer.statuses || [])
+      .map((status) => ({
+        ...status,
+        turns: status.turns - 1
+      }))
+      .filter((status) => status.turns > 0);
+
+    // Przejście do następnego gracza.
+
     if (index === players.length - 1) {
-      // Koniec pełnego obrotu kolejki
       state.round += 1;
       state.activeId = players[0].id;
     } else {
@@ -337,14 +479,14 @@
     render();
   });
 
-  // Reset licznika tury
+  // Reset licznika rundy i kolejki.
 
   $("#resetBtn").addEventListener("click", () => {
-    const confirmed = window.confirm(
+    if (!window.confirm(
       "Zresetować licznik tury i rozpocząć kolejkę od pierwszej osoby?"
-    );
-
-    if (!confirmed) return;
+    )) {
+      return;
+    }
 
     state.round = 1;
     state.activeId = sortedPlayers()[0]?.id || null;
@@ -353,7 +495,7 @@
     render();
   });
 
-  // Inicjalizacja aplikacji
+  // Uruchomienie aplikacji.
 
   loadState();
 
@@ -365,5 +507,4 @@
   }
 
   render();
-
 })();
