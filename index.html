@@ -1,0 +1,86 @@
+
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Kolejka walki</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <div class="eyebrow">Panel starcia</div>
+        <div class="brand">Kolejka walki</div>
+      </div>
+      <div class="roundbox">
+        <small>Tura</small>
+        <strong id="round">1</strong>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="btn primary" id="addBtn" type="button">＋ Dodaj gracza</button>
+      <button class="btn" id="resetBtn" type="button">↺ Reset</button>
+    </div>
+
+    <div class="sectionhead">
+      <h2>Inicjatywa</h2>
+      <span class="count" id="count">0 uczestników</span>
+    </div>
+
+    <section class="players" id="players" aria-live="polite"></section>
+
+    <p class="hint">
+      Kolejność ustalana jest według inicjatywy — od najwyższej.
+    </p>
+  </main>
+
+  <div class="bottom">
+    <div class="bottom-inner">
+      <button class="next" id="nextBtn" type="button">
+        Następna osoba <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Dodaj uczestnika</h2>
+
+      <form id="addForm">
+        <div class="field">
+          <label for="pname">Nazwa gracza / postaci</label>
+          <input id="pname" name="name" maxlength="32"
+            placeholder="np. Lothar" required>
+        </div>
+
+        <div class="formrow">
+          <div class="field">
+            <label for="pinit">Inicjatywa</label>
+            <input id="pinit" name="initiative" type="number" value="10">
+          </div>
+
+          <div class="field">
+            <label for="php">Punkty życia</label>
+            <input id="php" name="hp" type="number" value="20" min="0">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="padv">Punkty przewagi</label>
+          <input id="padv" name="advantage" type="number" value="0" min="0">
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cancelBtn">Anuluj</button>
+          <button type="submit" class="btn primary">Dodaj gracza</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
