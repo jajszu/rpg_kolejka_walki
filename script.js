@@ -1,7 +1,7 @@
 
 (() => {
   "use strict";
- 
+
   const $ = (selector) => document.querySelector(selector);
 
   const playersElement = $("#players");
@@ -64,7 +64,8 @@
               ? player.statuses.map((status) => ({
                   id: status.id || createId(),
                   name: String(status.name || "Status"),
-                  turns: Math.max(1, Math.floor(Number(status.turns) || 1))
+                  turns: Math.max(1, Math.floor(Number(status.turns) || 1)),
+                  skipFirstEnd: status.skipFirstEnd === true
                 }))
               : [],
 
@@ -421,7 +422,11 @@
     player.statuses.push({
       id: createId(),
       name,
-      turns
+      turns,
+
+      // Jeżeli status dodano podczas aktywnej tury gracza,
+      // nie odliczamy go przy zakończeniu tej tury.
+      skipFirstEnd: player.id === state.activeId
     });
 
     saveState();
@@ -468,16 +473,25 @@
 
     const index = currentIndex < 0 ? 0 : currentIndex;
 
-    // Statusy tracą jedną turę po zakończeniu
-    // tury gracza, do którego są przypisane.
-
     const currentPlayer = players[index];
 
+    // Odliczanie statusów obecnego gracza.
+    // Nowy status na aktywnym graczu pomija pierwsze zakończenie tury.
+
     currentPlayer.statuses = (currentPlayer.statuses || [])
-      .map((status) => ({
-        ...status,
-        turns: status.turns - 1
-      }))
+      .map((status) => {
+        if (status.skipFirstEnd) {
+          return {
+            ...status,
+            skipFirstEnd: false
+          };
+        }
+
+        return {
+          ...status,
+          turns: status.turns - 1
+        };
+      })
       .filter((status) => status.turns > 0);
 
     // Przejście do następnego gracza.
